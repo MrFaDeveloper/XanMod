@@ -6058,6 +6058,7 @@ static bool tcp_prune_ofo_queue(struct sock *sk, const struct sk_buff *in_skb)
 static int tcp_prune_queue(struct sock *sk, const struct sk_buff *in_skb)
 {
 	struct tcp_sock *tp = tcp_sk(sk);
+	struct net *net = sock_net(sk);
 
 	/* Do nothing if our queues are empty. */
 	if (!atomic_read(&sk->sk_rmem_alloc))
@@ -6072,6 +6073,16 @@ static int tcp_prune_queue(struct sock *sk, const struct sk_buff *in_skb)
 
 	if (tcp_can_ingest(sk, in_skb))
 		return 0;
+
+	/* Cloudflare: skip expensive collapse when receive buffer is already large.
+	 * https://blog.cloudflare.com/optimizing-tcp-for-high-throughput-and-low-latency/
+	 * sysctl: net.ipv4.tcp_collapse_max_bytes
+	 */
+	if (net->ipv4.sysctl_tcp_collapse_max_bytes &&
+	    (atomic_read(&sk->sk_rmem_alloc) > net->ipv4.sysctl_tcp_collapse_max_bytes)) {
+		trace_tcp_collapse_max_bytes_exceeded(sk);
+		goto do_not_collapse;
+	}
 
 	/* Collapsing walks both queues and is expensive, and can free
 	 * almost nothing. Require at least 1/8 of sk_rcvbuf of new memory
@@ -6100,6 +6111,8 @@ static int tcp_prune_queue(struct sock *sk, const struct sk_buff *in_skb)
 
 	if (tcp_can_ingest(sk, in_skb))
 		return 0;
+
+do_not_collapse:
 
 	/* If we are really being abused, tell the caller to silently
 	 * drop receive data on the floor.  It will get retransmitted
