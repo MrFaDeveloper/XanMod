@@ -1,0 +1,2 @@
+# CONFIG_IIO is not set
+CONFIG_LOCALVERSION="-x64v3-bridge-noiio"
