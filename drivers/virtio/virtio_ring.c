@@ -912,6 +912,19 @@ static unsigned detach_buf_split_in_order(struct vring_virtqueue *vq,
 
 	extra = vq->split.desc_extra;
 
+	/*
+	 * A direct single descriptor without the DMA mapping API needs
+	 * neither an unmap nor a walk of the shared descriptor table.
+	 * The driver records the descriptor flags in desc_extra at add time.
+	 */
+	if (!vq->use_map_api &&
+	    !(extra[head].flags & (VRING_DESC_F_NEXT | VRING_DESC_F_INDIRECT))) {
+		vq->vq.num_free++;
+		if (!vq->indirect && ctx)
+			*ctx = vq->split.desc_state[head].indir_desc;
+		return head;
+	}
+
 	/* Put back on free list: unmap first-level descriptors and find end */
 	i = head;
 
