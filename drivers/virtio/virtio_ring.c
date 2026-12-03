@@ -936,9 +936,22 @@ static unsigned detach_buf_split_in_order(struct vring_virtqueue *vq,
 static void detach_buf_split(struct vring_virtqueue *vq, unsigned int head,
 			     void **ctx)
 {
-	unsigned int i = detach_buf_split_in_order(vq, head, ctx);
+	struct vring_desc_state_split *state = &vq->split.desc_state[head];
+	struct vring_desc_extra *extra = vq->split.desc_extra;
+	unsigned int i = head;
 
-	vq->split.desc_extra[i].next = vq->free_head;
+	/* The driver sets the flags in desc_extra when publishing a buffer. */
+	if (!vq->use_map_api &&
+	    !(extra[head].flags & (VRING_DESC_F_NEXT | VRING_DESC_F_INDIRECT))) {
+		state->data = NULL;
+		vq->vq.num_free++;
+		if (!vq->indirect && ctx)
+			*ctx = state->indir_desc;
+	} else {
+		i = detach_buf_split_in_order(vq, head, ctx);
+	}
+
+	extra[i].next = vq->free_head;
 	vq->free_head = head;
 }
 
