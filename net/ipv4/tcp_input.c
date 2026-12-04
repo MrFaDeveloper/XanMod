@@ -69,6 +69,7 @@
 #include <linux/module.h>
 #include <linux/sysctl.h>
 #include <linux/kernel.h>
+#include <linux/timekeeping.h>
 #include <linux/prefetch.h>
 #include <linux/bitops.h>
 #include <net/dst.h>
@@ -5905,6 +5906,18 @@ static int tcp_prune_queue(struct sock *sk, const struct sk_buff *in_skb)
 	 * a stream of segments could trigger one collapse per packet.
 	 */
 	if (tp->rcv_collapse_credit >= (u32)sk->sk_rcvbuf >> 3) {
+		bool trace_attempt = trace_tcp_rx_collapse_attempt_enabled();
+		int rmem_before, rmem_after, rcvbuf;
+		u64 start_ns, elapsed_ns;
+		bool can_ingest;
+		u32 credit;
+
+		if (trace_attempt) {
+			rmem_before = atomic_read(&sk->sk_rmem_alloc);
+			rcvbuf = sk->sk_rcvbuf;
+			credit = tp->rcv_collapse_credit;
+			start_ns = ktime_get_ns();
+		}
 		tp->rcv_collapse_credit = 0;
 
 		tcp_collapse_ofo_queue(sk);
@@ -5914,7 +5927,16 @@ static int tcp_prune_queue(struct sock *sk, const struct sk_buff *in_skb)
 				     NULL,
 				     tp->copied_seq, tp->rcv_nxt);
 
-		if (tcp_can_ingest(sk, in_skb))
+		if (trace_attempt) {
+			elapsed_ns = ktime_get_ns() - start_ns;
+			rmem_after = atomic_read(&sk->sk_rmem_alloc);
+		}
+		can_ingest = tcp_can_ingest(sk, in_skb);
+		if (trace_attempt)
+			trace_tcp_rx_collapse_attempt(rmem_before, rmem_after,
+						      rcvbuf, credit, in_skb->truesize,
+						      elapsed_ns, can_ingest);
+		if (can_ingest)
 			return 0;
 	}
 

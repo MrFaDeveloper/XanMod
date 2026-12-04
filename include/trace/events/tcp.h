@@ -293,6 +293,40 @@ DEFINE_EVENT(tcp_event_sk, tcp_collapse_max_bytes_exceeded,
 	TP_ARGS(sk)
 );
 
+TRACE_EVENT(tcp_rx_collapse_attempt,
+
+	TP_PROTO(int rmem_before, int rmem_after, int rcvbuf, u32 credit,
+		 unsigned int truesize, u64 elapsed_ns, bool can_ingest),
+
+	TP_ARGS(rmem_before, rmem_after, rcvbuf, credit, truesize, elapsed_ns,
+		can_ingest),
+
+	TP_STRUCT__entry(
+		__field(int, rmem_before)
+		__field(int, rmem_after)
+		__field(int, rcvbuf)
+		__field(u32, credit)
+		__field(unsigned int, truesize)
+		__field(u64, elapsed_ns)
+		__field(bool, can_ingest)
+	),
+
+	TP_fast_assign(
+		__entry->rmem_before = rmem_before;
+		__entry->rmem_after = rmem_after;
+		__entry->rcvbuf = rcvbuf;
+		__entry->credit = credit;
+		__entry->truesize = truesize;
+		__entry->elapsed_ns = elapsed_ns;
+		__entry->can_ingest = can_ingest;
+	),
+
+	TP_printk("rmem_before=%d rmem_after=%d rcvbuf=%d credit=%u truesize=%u elapsed_ns=%llu can_ingest=%d",
+		  __entry->rmem_before, __entry->rmem_after, __entry->rcvbuf,
+		  __entry->credit, __entry->truesize, __entry->elapsed_ns,
+		  __entry->can_ingest)
+);
+
 TRACE_EVENT(tcp_retransmit_synack,
 
 	TP_PROTO(const struct sock *sk, const struct request_sock *req),
