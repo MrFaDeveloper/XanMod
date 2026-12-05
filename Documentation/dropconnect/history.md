@@ -50,3 +50,15 @@ git log --format='%h %aI %cI %s' 7.2.12-xanmod1..research/virtio-single
 git log --format='%h %aI %cI %s' 7.2.12-xanmod1..research/virtio-inline
 git log --format='%h %aI %cI %s' 6.18.66-xanmod1..research/tcp-collapse-lts
 ```
+
+## Публичные ссылки на исследовательские коммиты
+
+| Исходный SHA | Публичный commit GitHub |
+|---|---|
+| `abc049c117ed` | [`3f41d46addff`](https://github.com/MrFaDeveloper/XanMod/commit/3f41d46addff112faa2bed82b0c5e03168370d10) |
+| `3aa200ad4657` | [`ba344b8603d0`](https://github.com/MrFaDeveloper/XanMod/commit/ba344b8603d0f03bc23b692627d82a7fc5426e08) |
+| `edd7b91c17cd` | [`f3e5f41c98da`](https://github.com/MrFaDeveloper/XanMod/commit/f3e5f41c98da0e28bbc6058cd90e6f799dc10815) |
+| `385eee98675b` | [`4c5cc792da2b`](https://github.com/MrFaDeveloper/XanMod/commit/4c5cc792da2b299b88cca051456e2b6b5bf301a1) |
+| `eccef80d960a` | [`7fbb4b23b540`](https://github.com/MrFaDeveloper/XanMod/commit/7fbb4b23b540d3cbe60540f275f8353aa8f2f000) |
+| `d69d5c438114` | [`d8195a1ef8d3`](https://github.com/MrFaDeveloper/XanMod/commit/d8195a1ef8d3182061048816ab87306ddd2e2831) |
+| `40693a5e1aaa` | [`4e766b68d5f5`](https://github.com/MrFaDeveloper/XanMod/commit/4e766b68d5f5013a29c1333e9ba4650a575a5ea3) |
