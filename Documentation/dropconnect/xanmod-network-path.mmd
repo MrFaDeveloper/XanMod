@@ -1,0 +1,6 @@
+flowchart LR
+  nic["Сетевой<br/>интерфейс VM"] --> ring["Очередь<br/>virtio"]
+  ring --> linux["Сетевой<br/>стек Linux"]
+  linux --> application["TCP / UDP<br/>в приложении"]
+  linux --> forward["Пересылка<br/>через netfilter"]
+  class linux codexAccent
