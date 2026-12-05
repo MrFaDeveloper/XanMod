@@ -1,7 +1,13 @@
-flowchart TD
-  S["Проверенный пакет и запись GRUB"] --> G["Версия загруженного ядра"]
-  G --> X["Запущенный сервис и хеш Xray"]
-  X --> P["Клиентский XHTTP и Hysteria"]
-  P --> D["Выходной адрес и эхо данных"]
-  D --> A["Фиксация узла в отчёте"]
+---
+config:
+  flowchart:
+    rankSpacing: 30
+    nodeSpacing: 26
+    padding: 9
+---
+flowchart LR
+  S["Пакет<br/>и запись GRUB"] --> G["Загруженное<br/>ядро Linux"]
+  G --> X["Сервис<br/>и хеш Xray"]
+  X --> P["Реальный<br/>VPN-клиент"]
+  P --> D["Выход и эхо<br/>данных"]
   class G,D codexAccent

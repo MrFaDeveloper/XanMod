@@ -1,7 +1,13 @@
-flowchart TD
-  B["Базовый профиль XanMod"] --> F["Один фрагмент настройки"]
-  F --> O["Разрешение зависимостей Kconfig"]
-  O --> E["Эффективный файл config"]
-  E --> C["Проверка CPU и состава модулей"]
-  C --> P["Сборка и контрольная сумма"]
-  class E,P codexAccent
+---
+config:
+  flowchart:
+    rankSpacing: 30
+    nodeSpacing: 26
+    padding: 9
+---
+flowchart LR
+  B["Базовый<br/>профиль"] --> F["Один изменённый<br/>фрагмент"]
+  F --> O["Эффективный<br/>Kconfig"]
+  O --> C["Проверка CPU<br/>и модулей"]
+  C --> P["Образ и SHA-256"]
+  class O,P codexAccent
