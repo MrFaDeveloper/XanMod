@@ -1,0 +1,11 @@
+sequenceDiagram
+  autonumber
+  participant D as Драйвер гостя
+  participant R as Split ring
+  participant V as Виртуальное устройство
+  D->>R: Добавить в available
+  V->>R: Забрать элемент
+  V-->>R: Поместить в used
+  D->>R: Прочитать результат
+  D->>D: Освободить цепочку
+  D->>R: Переиспользовать элемент
